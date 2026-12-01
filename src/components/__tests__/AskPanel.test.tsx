@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import AskPanel from "../AskPanel";
 import AskLauncher from "../AskLauncher";
+import { resetAnswerManifest } from "../../lib/speech";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -152,6 +153,8 @@ describe("AskPanel by voice", () => {
   });
 
   it("lets you ask by voice, answers aloud, then listens for the next question", async () => {
+    resetAnswerManifest();
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, json: async () => ({}) })); // no studio clips yet: device voice
     FakeRecognition.instances = [];
     vi.stubGlobal("webkitSpeechRecognition", FakeRecognition);
     const { spoken } = installSpeech();

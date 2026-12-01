@@ -7,7 +7,7 @@ import { ask, STARTER_QUESTIONS, WELCOME } from "../lib/ask";
 import type { Reply } from "../lib/ask";
 import type { Link } from "../data/knowledge";
 import { safeHref } from "../lib/safeUrl";
-import { speakReply } from "../lib/speech";
+import { speakAnswer } from "../lib/speech";
 import { useVoiceChat } from "../hooks/useVoiceChat";
 import { useDialog } from "../hooks/useDialog";
 
@@ -104,7 +104,7 @@ function AskPanel({ onClose }: { onClose: () => void }) {
       if (voiceRepliesRef.current || converse.current) {
         stopSpeech.current?.();
         // Say the answer, then (in a conversation) listen for the next question.
-        stopSpeech.current = speakReply(answer.text, () => {
+        stopSpeech.current = speakAnswer(answer.id, answer.text, () => {
           if (converse.current) voice.start();
         });
       }

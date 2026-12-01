@@ -23,6 +23,7 @@
 - [ ] `npm run verify` (all checks must pass).
 - [ ] Open `/card` on your phone: greeting bubble, video, music, "Ask me", Share (QR), "Leave your details" (send yourself one), Save Contact (check your photo shows in Contacts).
 - [ ] Open `/` and try the chatbot, the intro video and the music button.
+- [ ] Studio-quality voice for the chatbot's answers: `npm run answers:generate` with the same free key, then commit `public/answers/` (**VOICE-AGENT.md**). Re-run it after editing answers.
 - [ ] Try the voice agent: open **Ask me**, tap the mic and ask a question out loud (Chrome on Android and Safari on iPhone). See **VOICE-AGENT.md**.
 
 ## 5. Write the NFC tag

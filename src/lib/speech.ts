@@ -1,4 +1,4 @@
-import { pickBestVoice } from "./voices";
+import { pickBestVoice } from "./voices.ts";
 
 const canSpeak = () => typeof window !== "undefined" && "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
 
@@ -78,5 +78,92 @@ export function speakReply(text: string, onDone: () => void): () => void {
     window.clearTimeout(safety);
     window.clearTimeout(start);
     synth.cancel();
+  };
+}
+
+/** A short, stable fingerprint of some text (FNV-1a), so a recording is only used while it still matches the words. */
+export function hashText(text: string): string {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i += 1) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash.toString(16).padStart(8, "0");
+}
+
+type AnswerManifest = Record<string, { file: string; hash: string }>;
+let answerManifest: Promise<AnswerManifest> | null = null;
+
+/** The studio-quality clips made by `npm run answers:generate`, listed in /answers/manifest.json. */
+export function loadAnswerManifest(): Promise<AnswerManifest> {
+  if (!answerManifest) {
+    answerManifest =
+      typeof fetch === "function"
+        ? fetch("/answers/manifest.json")
+            .then((r) => (r.ok ? (r.json() as Promise<AnswerManifest>) : {}))
+            .catch(() => ({}))
+        : Promise.resolve({});
+  }
+  return answerManifest;
+}
+
+export function resetAnswerManifest() {
+  answerManifest = null;
+}
+
+/**
+ * Says a chat answer aloud. If a studio-quality clip exists for this answer AND still matches its current words, it plays
+ * that; otherwise (new or edited answer, AI-written answer, clip missing or blocked) it uses the device voice. Calls
+ * `onDone` when finished. Returns a function that stops it.
+ */
+export function speakAnswer(id: string, text: string, onDone: () => void): () => void {
+  let stopped = false;
+  let finished = false;
+  let stopCurrent: (() => void) | null = null;
+  const finish = () => {
+    if (finished || stopped) return;
+    finished = true;
+    onDone();
+  };
+  const useDeviceVoice = () => {
+    if (!stopped) stopCurrent = speakReply(text, finish);
+  };
+
+  void loadAnswerManifest().then((manifest) => {
+    if (stopped) return;
+    const entry = manifest[id];
+    if (!entry || entry.hash !== hashText(forSpeech(text)) || typeof Audio === "undefined") {
+      useDeviceVoice();
+      return;
+    }
+    const audio = new Audio(`/answers/${entry.file}`);
+    let switched = false;
+    let safety = 0;
+    const toDeviceVoice = () => {
+      if (switched || finished || stopped) return;
+      switched = true;
+      window.clearTimeout(safety);
+      audio.onended = null;
+      audio.onerror = null;
+      useDeviceVoice();
+    };
+    audio.onended = () => {
+      window.clearTimeout(safety);
+      finish();
+    };
+    audio.onerror = toDeviceVoice;
+    safety = window.setTimeout(finish, 25000); // never get stuck on one clip
+    stopCurrent = () => {
+      window.clearTimeout(safety);
+      audio.onended = null;
+      audio.onerror = null;
+      audio.pause();
+    };
+    void audio.play()?.catch?.(toDeviceVoice);
+  });
+
+  return () => {
+    stopped = true;
+    stopCurrent?.();
   };
 }

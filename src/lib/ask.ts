@@ -1,5 +1,5 @@
-import { contactLinks, facts, STARTER_QUESTIONS } from "../data/knowledge";
-import type { Link } from "../data/knowledge";
+import { contactLinks, facts, STARTER_QUESTIONS } from "../data/knowledge.ts";
+import type { Link } from "../data/knowledge.ts";
 
 export { STARTER_QUESTIONS };
 
@@ -70,6 +70,26 @@ const NEEDS_OWNER = new Set([
   "education", "availability", "hackathon", "internship", "ambassador",
 ]);
 
+const GREETING_TEXT = "Hi there! 👋 What would you like to know about my career, projects or skills?";
+const THANKS_TEXT = "You're welcome! Ask me anything else about my work, or message me on WhatsApp.";
+const BYE_TEXT = "Bye for now! Thanks for stopping by. 👋";
+const IDENTITY_TEXT =
+  "I'm Vannsh Shah's mascot, an automated Q&A bot that speaks on his behalf. I'm not a person or a general-purpose AI. I only know what's in his portfolio and resume.";
+const HELP_TEXT = "I can answer questions about my career, experience, projects, skills, certifications, education and how to contact me. Try one of these:";
+const UNKNOWN_TEXT =
+  "That's outside what I know. I can only answer questions about my portfolio and resume, like my career, projects, skills, education or how to reach me. Try one of these:";
+
+/** Every answer the chatbot can give (used to pre-generate studio-quality audio for them: npm run answers:generate). */
+export const ALL_REPLIES: { id: string; text: string }[] = [
+  ...facts.map((fact) => ({ id: fact.id, text: fact.answer })),
+  { id: "greeting", text: GREETING_TEXT },
+  { id: "thanks", text: THANKS_TEXT },
+  { id: "bye", text: BYE_TEXT },
+  { id: "identity", text: IDENTITY_TEXT },
+  { id: "help", text: HELP_TEXT },
+  { id: "unknown", text: UNKNOWN_TEXT },
+];
+
 const FALLBACK_SUGGESTIONS = ["Tell me about yourself", "What are your skills?", "What's your work experience?"];
 
 function reply(id: string, text: string, suggestions: string[], known = true, links?: Link[]): Reply {
@@ -84,23 +104,23 @@ export function ask(question: string): Reply {
   const short = rawTokens.length <= 4;
 
   if (short && /^(hi+|hello+|hey+|hola|yo|namaste|good (morning|afternoon|evening)|sup)\b/.test(normalized)) {
-    return reply("greeting", "Hi there! 👋 What would you like to know about my career, projects or skills?", STARTER_QUESTIONS.slice(0, 4));
+    return reply("greeting", GREETING_TEXT, STARTER_QUESTIONS.slice(0, 4));
   }
   if (short && /\b(thanks|thank you|thx|ty|awesome|great|cool|nice)\b/.test(normalized)) {
-    return reply("thanks", "You're welcome! Ask me anything else about my work, or message me on WhatsApp.", FALLBACK_SUGGESTIONS, true, contactLinks.slice(0, 1));
+    return reply("thanks", THANKS_TEXT, FALLBACK_SUGGESTIONS, true, contactLinks.slice(0, 1));
   }
   if (/\b(bye|goodbye|see you|cya)\b/.test(normalized)) {
-    return reply("bye", "Bye for now! Thanks for stopping by. 👋", FALLBACK_SUGGESTIONS);
+    return reply("bye", BYE_TEXT, FALLBACK_SUGGESTIONS);
   }
   if (/(\bwho are you\b|\bwhat are you\s*[?!.]*$|\bare you (a |an )?(bot|ai|real|human|robot|chatgpt|claude|person)\b|\byour name\b)/.test(normalized)) {
     return reply(
       "identity",
-      "I'm Vannsh Shah's mascot, an automated Q&A bot that speaks on his behalf. I'm not a person or a general-purpose AI. I only know what's in his portfolio and resume.",
+      IDENTITY_TEXT,
       FALLBACK_SUGGESTIONS,
     );
   }
   if (/\b(help|what can you (do|answer)|how does this work)\b/.test(normalized)) {
-    return reply("help", "I can answer questions about my career, experience, projects, skills, certifications, education and how to contact me. Try one of these:", STARTER_QUESTIONS.slice(0, 4));
+    return reply("help", HELP_TEXT, STARTER_QUESTIONS.slice(0, 4));
   }
 
   const stems = rawTokens.map(stem);
@@ -125,7 +145,7 @@ export function ask(question: string): Reply {
   if (best < 0 || bestScore < 2) {
     return reply(
       "unknown",
-      "That's outside what I know. I can only answer questions about my portfolio and resume, like my career, projects, skills, education or how to reach me. Try one of these:",
+      UNKNOWN_TEXT,
       FALLBACK_SUGGESTIONS,
       false,
     );
@@ -136,7 +156,7 @@ export function ask(question: string): Reply {
   if (!aboutHim && (OFF_TOPIC.test(normalized) || (EXPLAINER.test(normalized) && NEEDS_OWNER.has(fact.id)))) {
     return reply(
       "unknown",
-      "That's outside what I know. I can only answer questions about my portfolio and resume, like my career, projects, skills, education or how to reach me. Try one of these:",
+      UNKNOWN_TEXT,
       FALLBACK_SUGGESTIONS,
       false,
     );

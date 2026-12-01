@@ -27,7 +27,7 @@ for (const path of ["/", "/card"]) {
 
 const files = [
   ["/Vannsh-Shah-Resume.pdf", "pdf"], ["/contact.vcf", ""], ["/intro.mp4", "video"], ["/intro.vtt", ""], ["/music/builder.mp3", "audio"],
-  ["/card-qr.svg", "svg"], ["/theme-init.js", "javascript"], ["/va-init.js", "javascript"], ["/.well-known/security.txt", "text"],
+  ["/card-qr.svg", "svg"], ["/theme-init.js", "javascript"], ["/va-init.js", "javascript"], ["/.well-known/security.txt", "text"], ["/answers/manifest.json", "json"], ["/greetings/manifest.json", "json"],
 ];
 for (const [path, type] of files) {
   const res = await get(path, { method: "HEAD" });

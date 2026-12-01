@@ -12,6 +12,21 @@ stay strict.
 3. **Replying:** the answer is shortened to its first few sentences, cleaned of emoji and links, and spoken with the most natural voice on the visitor's device.
 4. **Looping:** after it finishes speaking it listens again. It stops after two silences, on any error, when you tap stop, or when you close the chat.
 
+## Studio-quality voice for the answers (recommended)
+Device voices vary a lot between phones. To make every built-in answer sound the same, natural and good on every phone, generate
+the audio once:
+
+1. Get a free key as described in **VOICE-SETUP.md**, step 2 (Google Text-to-Speech or Azure Speech).
+2. Run `GOOGLE_TTS_API_KEY=your-key npm run answers:generate` (PowerShell: `$env:GOOGLE_TTS_API_KEY="your-key"; npm run answers:generate`).
+3. Commit the new `public/answers/` folder and deploy.
+
+It makes one short clip per answer (about 35, roughly 10,000 characters in total, so it fits comfortably in the free
+allowances, but check the provider's current limits) using the same male Indian-English voice as your greetings.
+- **Costs nothing while the site runs:** the clips are ordinary files, so there's no server, no per-visit charge and nothing for an attacker to abuse.
+- **Never out of date:** each clip stores a fingerprint of the words it says. If you edit an answer, its old clip is simply not used (the device voice takes over) until you run the command again. Re-running only redoes the changed answers.
+- **Same cleaning as the text:** the spoken version is the first few sentences, without emoji or links.
+- Answers written by the AI fallback are different every time, so they use the device voice. A live "text to speech" server step for those is possible but costs money per reply and needs abuse protection; ask me if you want it.
+
 ## What to know
 | Topic | Details |
 | --- | --- |
@@ -19,7 +34,7 @@ stay strict.
 | Privacy | The browser's own speech service hears the audio (Chrome sends it to Google, Safari to Apple). Nothing is recorded or stored by your site. Only the text of the question reaches your server, and only if the optional AI fallback is on. A short note under the chat says so. |
 | Microphone permission | The browser asks the first time. The site's security headers allow the microphone on its own pages only (`Permissions-Policy: microphone=(self)`), never in embedded frames. If it's blocked, the chat says how to allow it. |
 | Languages | Out of the box the chatbot understands **English questions** (spoken or typed), with Indian-English recognition. To ask in **Hindi, Marathi, Gujarati, German or Japanese**, switch on the AI fallback (`VITE_AI_CHAT=true` plus `ANTHROPIC_API_KEY`, see `.env.example`): a language picker appears next to the mic and answers come back in the same language. |
-| Voice of the replies | Answers are different every time, so they use the device's voices (the clips from `npm run greetings:generate` are only for the fixed greetings). If a device has no voice for the answer's language, it stays quiet rather than reading it wrongly. |
+| Voice of the replies | Built-in answers use **studio-quality clips** once you generate them (next section). Anything without a clip (an answer you just edited, or one the AI fallback wrote) uses the visitor's device voice. If a device has no voice for the answer's language, it stays quiet rather than reading it wrongly. |
 | Accuracy | Recognition is good for clear speech and Indian English in Chrome, but it isn't perfect. You can always see what it heard in the box and correct it by typing. |
 
 ## Why not Wispr Flow or ElevenLabs?
